@@ -167,7 +167,7 @@ def main():
 def row_json(x): return {k: x[k] for k in ("t", "u", "p", "o", "d", "e", "c", "pt", "cert", "n", "s")}
 
 def build_index(rows, today):
-    tpl = (BASE / "template_20261220_Ver002.html").read_text("utf-8")
+    tpl = (BASE / "template_20261221_Ver003.html").read_text("utf-8")
     links = "".join(f'<a href="{g}/">{stem(q)}<small>{sum(1 for x in rows if x["p"] == q)}</small></a>' for q, g in zip(PREFS, SLUG))
     out = (tpl.replace("/*DATA*/[]", json.dumps([row_json(x) for x in rows[:INDEX_MAX]], ensure_ascii=False, separators=(",", ":")))
            .replace("{{UPDATED}}", today).replace("{{SITE}}", SITE_URL).replace("{{TOTAL}}", f"{len(rows):,}")
@@ -186,7 +186,7 @@ def item_html(x, today):
             f'<div class="meta">{"".join(f"<span>{m}</span>" for m in meta)}</div></li>')
 
 def build_pref_pages(rows, today):
-    tpl = (BASE / "template_pref_20261220_Ver002.html").read_text("utf-8")
+    tpl = (BASE / "template_pref_20261221_Ver003.html").read_text("utf-8")
     ym = f"{today[:4]}年{int(today[5:7])}月"
     nav = "".join(f'<a href="../{g}/">{stem(q)}</a>' for q, g in zip(PREFS, SLUG))
     urls = [f"{SITE_URL}/"]
