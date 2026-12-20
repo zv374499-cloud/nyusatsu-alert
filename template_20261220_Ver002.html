@@ -56,7 +56,7 @@ function render(){
  <a href="${esc(d.u)}" target="_blank" rel="noopener nofollow">${esc(d.t)}</a>
  <div class="meta"><span>${esc(d.p)}</span>${d.o?`<span>${esc(d.o)}</span>`:''}<span>公告 ${esc(d.d)}</span>${d.e?`<span>締切 ${esc(d.e)}</span>`:''}${d.pt?`<span>${esc(d.pt)}</span>`:''}${d.cert?`<span>等級 ${esc(d.cert)}</span>`:''}</div></div>`}).join("")+(r.length>300?`<p>ほか${r.length-300}件。条件を絞ってください。</p>`:'')||'<p>条件に合う入札公告は見つかりませんでした。</p>';
  const p=pref||"あなたの地域";
- $("#cta").innerHTML=`<b>${esc(p)}の新着入札を毎朝受け取る</b><br>${pref&&pref!=="国・その他"?`無料：<a href="rss/${encodeURIComponent(pref)}.xml">RSSで購読</a>　／　`:''}有料版（準備中）：地域・区分・キーワードを登録すると、合う案件だけを毎朝メールでお届けします。`;
+ $("#cta").innerHTML=`<b>${esc(p)}の新着入札を毎朝受け取る</b><br>${pref&&pref!=="国・その他"?`無料：<a href="rss/${encodeURIComponent(pref)}.xml">RSSで購読</a>　／　`:''}<b>新・AI版</b>：あなたの会社が<b>参加できるか</b>までAIが公告を読んで毎朝メールでお届け（<a href="trial/">14日間無料で試す</a>）`;
  const u=new URL(location);pref?u.searchParams.set("pref",pref):u.searchParams.delete("pref");history.replaceState(null,"",u);
 }
 ["#pref","#cat","#kw","#sort","#onlynew"].forEach(s=>$(s).addEventListener("input",render));render();

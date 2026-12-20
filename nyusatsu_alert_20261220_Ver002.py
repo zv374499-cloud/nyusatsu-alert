@@ -11,7 +11,7 @@
         python3 nyusatsu_alert_20261220_Ver002.py --mock   # 見た目確認用のサンプル（架空データ）
 環境変数: SITE_URL, NYU_DAYS（何日前の公告から取るか。初回は14、毎日は3で十分）
 """
-import json, os, re, sys, time, html, datetime, random, unicodedata, urllib.request, urllib.parse
+import shutil, json, os, re, sys, time, html, datetime, random, unicodedata, urllib.request, urllib.parse
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -153,6 +153,7 @@ def main():
     rows = sorted(db.values(), key=lambda x: (x["f"], x["d"]), reverse=True)
     for x in rows: x["p"] = pref_of(x); x["n"] = x["f"] == today
     build_index(rows, today); build_pref_pages(rows, today); build_rss(rows)
+    if (BASE / "static").is_dir(): shutil.copytree(BASE / "static", SITE, dirs_exist_ok=True)  # 申込みページなど手書きのページ
     new = [x for x in rows if x["n"]]
     if not use_mock and not cur: WARN.append("官公需ポータルから1件も取得できません")
     by = {}
