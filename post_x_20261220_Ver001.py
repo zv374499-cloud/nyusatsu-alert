@@ -90,7 +90,7 @@ def main():
         print("新着0件のため投稿しません"); return
     text = compose(st, os.environ.get("X_WITH_URL") == "1", os.environ.get("SITE_URL", "https://nyusatsu.sirabe.jp"))
     print(text, f"\n（{weight(text)}/280）")
-    keys = [os.environ.get(k, "") for k in KEYS]
+    keys = [os.environ.get(k, "").strip() for k in KEYS]  # 貼り付け時の前後の空白・改行を除く
     if dry: return
     if not all(keys):
         print("Xのキーが未設定のため投稿しません（GitHubのSecretsに", ", ".join(KEYS), "を登録すると有効になります）"); return
