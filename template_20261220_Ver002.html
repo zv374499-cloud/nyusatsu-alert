@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>入札情報 新着アラート｜国・自治体の入札公告を毎朝自動更新</title>
+<link rel="canonical" href="{{SITE}}/">
+<meta name="description" content="全国の官公庁・自治体の入札公告を、都道府県・区分（物品・工事・役務）・キーワードで絞り込み。新着と締切間近がすぐ分かります。毎朝自動更新・無料。">
+<style>
+:root{--bg:#fcfcfc;--card:#fff;--tx:#1f1f1f;--tx2:#6b6b6b;--ln:#e3e3e3;--ac:#257de0;--new:#00b894;--warn:#b45309}
+@media (prefers-color-scheme:dark){:root{--bg:#191919;--card:#222;--tx:#efefef;--tx2:#9c9c9c;--ln:#3a3a3a;--ac:#338ced;--new:#00a888;--warn:#f2a600}}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Hiragino Sans","Yu Gothic UI",sans-serif;background:var(--bg);color:var(--tx);line-height:1.6}
+main{max-width:860px;margin:0 auto;padding:20px 14px 60px}h1{font-size:22px;margin:0}
+.sub{color:var(--tx2);font-size:13px;margin:4px 0 16px}
+.filters{display:flex;flex-wrap:wrap;gap:10px;background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:12px;position:sticky;top:0;z-index:2}
+.filters label{font-size:12px;color:var(--tx2);display:flex;flex-direction:column;gap:2px}
+select,input[type=text]{font:inherit;padding:6px 8px;border:1px solid var(--ln);border-radius:6px;background:var(--bg);color:var(--tx);min-width:130px}
+.chk{flex-direction:row!important;align-items:center;gap:6px!important;align-self:end;font-size:14px!important;color:var(--tx)!important}
+.count{margin:14px 2px 6px;font-size:14px;color:var(--tx2)}
+.item{background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:12px 14px;margin:10px 0}
+.item a{color:var(--tx);text-decoration:none;font-weight:600;font-size:16px}.item a:hover{color:var(--ac);text-decoration:underline}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--tx2);margin-top:6px}
+.badge{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:99px;margin-right:6px;vertical-align:2px}
+.b-new{background:var(--new);color:#fff}.b-cat{border:1px solid var(--ac);color:var(--ac)}.b-due{border:1px solid var(--warn);color:var(--warn)}
+.cta{background:var(--card);border:1px solid var(--ac);border-radius:10px;padding:14px;margin:18px 0;font-size:14px}.cta b{color:var(--ac)}.cta a{color:var(--ac)}
+.prefs{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin:10px 0 18px}.prefs a{display:flex;justify-content:space-between;gap:4px;padding:6px 9px;border:1px solid var(--ln);border-radius:8px;background:var(--card);color:var(--tx);text-decoration:none;font-size:14px}.prefs a:hover{border-color:var(--ac)}.prefs small{color:var(--tx2)}
+footer{font-size:12px;color:var(--tx2);margin-top:30px}footer a{color:var(--tx2)}
+</style></head><body><main>
+<h1>入札情報 新着アラート</h1>
+<p class="sub">全国の官公庁・自治体の入札公告 {{TOTAL}}件（本日の新着 {{NNEW}}件）を、毎朝自動で集めています。最終更新：{{UPDATED}}</p>
+<h2 style="font-size:15px;margin:0">都道府県別のページ</h2>
+<nav class="prefs"><!--PREFLINKS--></nav>
+<div class="filters">
+<label>都道府県<select id="pref"><option value="">すべて</option></select></label>
+<label>区分<select id="cat"><option value="">すべて</option><option>物品</option><option>工事</option><option>役務</option></select></label>
+<label>キーワード<input type="text" id="kw" placeholder="例：清掃、システム、パソコン"></label>
+<label>並び順<select id="sort"><option value="new">新着順</option><option value="due">締切が近い順</option></select></label>
+<label class="chk"><input type="checkbox" id="onlynew">新着のみ</label>
+</div>
+<div class="count" id="count"></div>
+<div id="list"></div>
+<div class="cta" id="cta"></div>
+<footer>出典：中小企業庁「<a href="https://www.kkj.go.jp/" rel="nofollow">官公需情報ポータルサイト</a>」検索API。入札参加資格・仕様・日程は必ず各リンク先の公告で確認してください。本サイトは非公式です。<br>このページには新しい順に最大2,000件を載せています。県ごとのすべての案件は都道府県別のページで見られます。</footer>
+</main>
+<script>
+const DATA=/*DATA*/[];
+const PREFS=["北海道","青森県","岩手県","宮城県","秋田県","山形県","福島県","茨城県","栃木県","群馬県","埼玉県","千葉県","東京都","神奈川県","新潟県","富山県","石川県","福井県","山梨県","長野県","岐阜県","静岡県","愛知県","三重県","滋賀県","京都府","大阪府","兵庫県","奈良県","和歌山県","鳥取県","島根県","岡山県","広島県","山口県","徳島県","香川県","愛媛県","高知県","福岡県","佐賀県","長崎県","熊本県","大分県","宮崎県","鹿児島県","沖縄県","国・その他"];
+const $=s=>document.querySelector(s);
+PREFS.forEach(p=>$("#pref").insertAdjacentHTML("beforeend",`<option>${p}</option>`));
+const q=new URLSearchParams(location.search);if(q.get("pref"))$("#pref").value=q.get("pref");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const days=e=>e?Math.ceil((new Date(e+"T23:59:59+09:00")-new Date())/864e5):null;
+function render(){
+ const pref=$("#pref").value,cat=$("#cat").value,kw=$("#kw").value.trim(),on=$("#onlynew").checked,so=$("#sort").value;
+ let r=DATA.filter(d=>(!pref||d.p===pref)&&(!cat||d.c===cat)&&(!kw||(d.t+d.o+d.s).includes(kw))&&(!on||d.n));
+ if(so==="due")r=r.filter(d=>days(d.e)===null||days(d.e)>=0).sort((a,b)=>(a.e||"9").localeCompare(b.e||"9"));
+ $("#count").textContent=`${r.length}件（うち本日の新着 ${r.filter(d=>d.n).length}件）`;
+ $("#list").innerHTML=r.slice(0,300).map(d=>{const dl=days(d.e);return `<div class="item">${d.n?'<span class="badge b-new">新着</span>':''}${d.c?`<span class="badge b-cat">${esc(d.c)}</span>`:''}${dl!==null&&dl>=0&&dl<=7?`<span class="badge b-due">締切まで${dl}日</span>`:''}
+ <a href="${esc(d.u)}" target="_blank" rel="noopener nofollow">${esc(d.t)}</a>
+ <div class="meta"><span>${esc(d.p)}</span>${d.o?`<span>${esc(d.o)}</span>`:''}<span>公告 ${esc(d.d)}</span>${d.e?`<span>締切 ${esc(d.e)}</span>`:''}${d.pt?`<span>${esc(d.pt)}</span>`:''}${d.cert?`<span>等級 ${esc(d.cert)}</span>`:''}</div></div>`}).join("")+(r.length>300?`<p>ほか${r.length-300}件。条件を絞ってください。</p>`:'')||'<p>条件に合う入札公告は見つかりませんでした。</p>';
+ const p=pref||"あなたの地域";
+ $("#cta").innerHTML=`<b>${esc(p)}の新着入札を毎朝受け取る</b><br>${pref&&pref!=="国・その他"?`無料：<a href="rss/${encodeURIComponent(pref)}.xml">RSSで購読</a>　／　`:''}有料版（準備中）：地域・区分・キーワードを登録すると、合う案件だけを毎朝メールでお届けします。`;
+ const u=new URL(location);pref?u.searchParams.set("pref",pref):u.searchParams.delete("pref");history.replaceState(null,"",u);
+}
+["#pref","#cat","#kw","#sort","#onlynew"].forEach(s=>$(s).addEventListener("input",render));render();
+</script></body></html>
