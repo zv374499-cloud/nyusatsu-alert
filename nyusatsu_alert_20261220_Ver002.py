@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""入札情報 新着アラート Ver001
+"""入札情報 新着アラート Ver002（Ver002: 実データ対応。区分を件名から・締切を公告本文から推定、件名のファイル名表記を整形、県ごと1回取得し1000件超なら区分で分割）
 中小企業庁「官公需情報ポータルサイト」検索API（キー不要・XML）から、国・自治体の入札公告を毎日取得し、
  - data/notices.json        … 直近の案件（前回との差分で「新着」判定）
  - site/index.html          … 都道府県・区分（物品/工事/役務）・キーワードで絞れる一覧
@@ -7,8 +7,8 @@
  - site/rss/<都道府県>.xml   … 都道府県別の新着RSS
  - site/sitemap.xml, robots.txt, status.json
 を作る。GitHub Actionsで毎朝動かす想定（補助金アラートと同じ仕組み）。
-使い方:  python3 nyusatsu_alert_20261220_Ver001.py          # 本番API
-        python3 nyusatsu_alert_20261220_Ver001.py --mock   # 見た目確認用のサンプル（架空データ）
+使い方:  python3 nyusatsu_alert_20261220_Ver002.py          # 本番API
+        python3 nyusatsu_alert_20261220_Ver002.py --mock   # 見た目確認用のサンプル（架空データ）
 環境変数: SITE_URL, NYU_DAYS（何日前の公告から取るか。初回は14、毎日は3で十分）
 """
 import json, os, re, sys, time, html, datetime, random, unicodedata, urllib.request, urllib.parse
