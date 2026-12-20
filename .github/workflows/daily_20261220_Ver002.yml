@@ -45,11 +45,30 @@ jobs:
           path: site
       - id: deploy
         uses: actions/deploy-pages@v4
+      - name: Xに今日の新着を投稿（キー未設定なら何もしない）
+        id: x
+        continue-on-error: true
+        env:
+          X_CLIENT_ID: ${{ secrets.X_CLIENT_ID }}
+          X_CLIENT_SECRET: ${{ secrets.X_CLIENT_SECRET }}
+          X_REFRESH_TOKEN: ${{ secrets.X_REFRESH_TOKEN }}
+          X_WITH_URL: ${{ vars.X_WITH_URL }}
+          SITE_URL: ${{ vars.SITE_URL || 'https://nyusatsu.sirabe.jp' }}
+        run: python3 post_x_20261220_Ver001.py
+      - name: Xのトークンを保存（使うたびに新しくなるため。暗号化済み）
+        if: always()
+        run: |
+          [ -f data/x_token.enc ] || exit 0
+          git add data/x_token.enc
+          git diff --cached --quiet || { git commit -m "x: トークン更新"; git pull --rebase -q && git push; }
       - name: 取得の健全性チェック
+        env:
+          X_OUTCOME: ${{ steps.x.outcome }}
         run: |
           python3 - <<'PY'
           import json, os, sys
           w = json.load(open("site/status.json", encoding="utf-8"))["warnings"]
+          if os.environ["X_OUTCOME"] == "failure": w.append("Xへの投稿に失敗しました（ログを確認）")
           for x in w: print("::error::" + x)
           open(os.environ["RUNNER_TEMP"] + "/warnings.txt", "w", encoding="utf-8").write("".join(f"- {x}\n" for x in w))
           sys.exit(1 if w else 0)
