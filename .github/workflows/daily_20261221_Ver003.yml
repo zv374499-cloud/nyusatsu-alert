@@ -31,12 +31,22 @@ jobs:
         env:
           SITE_URL: ${{ vars.SITE_URL || 'https://nyusatsu.sirabe.jp' }}
           NYU_DAYS: ${{ inputs.days || '3' }}
-        run: python3 nyusatsu_alert_20261220_Ver002.py
-      - name: データを保存（新着判定用）
+        run: python3 nyusatsu_alert_20261221_Ver003.py
+      - name: AIが読んだ今日の見本を作る（キー未設定なら何もしない。失敗してもサイト更新は止めない）
+        id: ai
+        continue-on-error: true
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          AI_MODEL: ${{ vars.AI_MODEL || 'claude-opus-5-5' }}
+          SITE_URL: ${{ vars.SITE_URL || 'https://nyusatsu.sirabe.jp' }}
+        run: |
+          [ -z "$ANTHROPIC_API_KEY" ] || pip install -q "anthropic>=2.23.0"
+          python3 ai_sample_20261221_Ver001.py
+      - name: データを保存（新着判定用・AIの見本）
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/notices.json
+          git add data/notices.json data/ai_samples.json 2>/dev/null || git add data/notices.json
           git diff --cached --quiet || git commit -m "data: $(date -u +%F) 更新"
           git push
       - uses: actions/configure-pages@v5
@@ -54,7 +64,7 @@ jobs:
           X_REFRESH_TOKEN: ${{ secrets.X_REFRESH_TOKEN }}
           X_WITH_URL: ${{ vars.X_WITH_URL }}
           SITE_URL: ${{ vars.SITE_URL || 'https://nyusatsu.sirabe.jp' }}
-        run: python3 post_x_20261220_Ver001.py
+        run: python3 post_x_20261221_Ver002.py
       - name: Xのトークンを保存（使うたびに新しくなるため。暗号化済み）
         if: always()
         run: |
@@ -64,11 +74,13 @@ jobs:
       - name: 取得の健全性チェック
         env:
           X_OUTCOME: ${{ steps.x.outcome }}
+          AI_OUTCOME: ${{ steps.ai.outcome }}
         run: |
           python3 - <<'PY'
           import json, os, sys
           w = json.load(open("site/status.json", encoding="utf-8"))["warnings"]
           if os.environ["X_OUTCOME"] == "failure": w.append("Xへの投稿に失敗しました（ログを確認）")
+          if os.environ["AI_OUTCOME"] == "failure": w.append("AIの見本づくりに失敗しました（ログを確認）")
           for x in w: print("::error::" + x)
           open(os.environ["RUNNER_TEMP"] + "/warnings.txt", "w", encoding="utf-8").write("".join(f"- {x}\n" for x in w))
           sys.exit(1 if w else 0)

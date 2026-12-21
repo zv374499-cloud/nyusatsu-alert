@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>入札公告AIチェック 無料お試し｜あなたの会社が出られる入札を毎朝メールで</title>
+<meta name="description" content="AIが入札公告を読んで、あなたの会社が参加できるか（参加資格・必要書類・締切・注意点）を毎朝メールでお知らせします。14日間無料、自動で課金されることはありません。">
+<style>
+:root{--bg:#fcfcfc;--card:#fff;--tx:#1f1f1f;--tx2:#6b6b6b;--ln:#e3e3e3;--ac:#257de0;--ok:#16a34a;--mid:#d97706;--ng:#9ca3af}
+@media (prefers-color-scheme:dark){:root{--bg:#191919;--card:#222;--tx:#efefef;--tx2:#9c9c9c;--ln:#3a3a3a;--ac:#338ced}}
+*{box-sizing:border-box}body{margin:0;font-family:"Hiragino Sans","Yu Gothic UI","Meiryo","Noto Sans JP","IPAPGothic",sans-serif;background:var(--bg);color:var(--tx);line-height:1.7}
+main{max-width:760px;margin:0 auto;padding:20px 14px 60px}h1{font-size:24px;margin:8px 0 4px;line-height:1.4}h2{font-size:17px;margin:28px 0 8px}
+.sub{color:var(--tx2);font-size:14px;margin:0 0 16px}a{color:var(--ac)}
+.box{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:16px;margin:14px 0}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.how div{background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:12px;font-size:14px}
+.how b{display:block;color:var(--ac);font-size:13px}
+.mark{display:inline-flex;width:24px;height:24px;border-radius:50%;color:#fff;font-weight:700;align-items:center;justify-content:center;font-size:14px;margin-right:6px}
+.ok{background:var(--ok)}.mid{background:var(--mid)}.ng{background:var(--ng)}
+label.f{display:block;margin:14px 0 4px;font-weight:600;font-size:14px}label.f small{font-weight:400;color:var(--tx2);margin-left:6px}
+input[type=text],input[type=email],select,textarea{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);color:var(--tx)}
+textarea{min-height:64px}.req{color:#dc2626;font-size:12px;margin-left:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips label{display:flex;align-items:center;gap:4px;border:1px solid var(--ln);border-radius:99px;padding:3px 10px;font-size:14px;background:var(--bg);cursor:pointer}
+.prefgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:4px;font-size:14px}.prefgrid label{display:flex;gap:4px;align-items:center}
+details{margin-top:10px}summary{cursor:pointer;color:var(--ac);font-size:14px}
+button{font:inherit;font-weight:700;font-size:16px;background:var(--ac);color:#fff;border:0;border-radius:10px;padding:12px 22px;margin-top:18px;cursor:pointer;width:100%}
+button:disabled{background:var(--ng);cursor:not-allowed}
+.msg{margin-top:12px;font-size:14px}.err{color:#dc2626}.done{background:var(--card);border:2px solid var(--ok);border-radius:12px;padding:18px}
+footer{font-size:12px;color:var(--tx2);margin-top:30px}footer a{color:var(--tx2)}
+</style></head><body><main>
+<p class="sub"><a href="../">入札情報 新着アラート</a> ＞ 無料お試し</p>
+<h1>あなたの会社が<u>出られる入札</u>だけを、<br>AIが公告を読んで毎朝お届けします</h1>
+<p class="sub">入札公告AIチェック ― 14日間無料。期間が終わると自動で止まり、料金が発生することはありません。</p>
+
+<div class="how">
+<div><b>1. 会社のことを登録</b>地域・業種・持っている参加資格を、下のフォームに入力（3分）</div>
+<div><b>2. AIが毎朝公告を読む</b>国・自治体の新着公告から条件に合うものを拾い、参加資格の欄まで読みます</div>
+<div><b>3. 1通のメールで届く</b>出られるか・必要な資格と書類・締切・注意点を、原文の引用つきで</div>
+</div>
+
+<div class="box" style="font-size:14px">
+<span class="mark ok">◎</span>参加資格を満たす見込み　<span class="mark mid">△</span>確認が必要な条件あり　<span class="mark ng">×</span>参加できない（件数だけお知らせ）<br>
+<span style="color:var(--tx2)">判定の根拠は公告の原文から一字一句そのまま引用し、原文と食い違う引用は自動で外します。それでも判定は参考情報ですので、参加の判断は必ず原文でご確認ください。</span>
+</div>
+
+<h2>無料お試しの申込み</h2>
+<div id="notready" class="box err" hidden>ただいま申込みの受付準備中です。もうしばらくお待ちください。</div>
+<form id="f" class="box" novalidate>
+<label class="f">会社名<span class="req">必須</span></label><input type="text" name="company" required maxlength="80">
+<label class="f">ご担当者名<small>任意</small></label><input type="text" name="contact" maxlength="40">
+<label class="f">メールアドレス<span class="req">必須</span><small>毎朝のお知らせの宛先</small></label><input type="email" name="email" required maxlength="120">
+<label class="f">本社の都道府県<span class="req">必須</span></label><select name="base_pref" id="base"></select>
+<label class="f">入札情報を見たい都道府県<span class="req">必須</span><small>3つまで</small></label><div class="prefgrid" id="prefs"></div>
+<label class="f">区分<small>出たいものすべて</small></label>
+<div class="chips"><label><input type="checkbox" name="categories" value="物品">物品（納入・購入）</label><label><input type="checkbox" name="categories" value="役務">役務（委託・保守・清掃など）</label><label><input type="checkbox" name="categories" value="工事">工事</label></div>
+<label class="f">業種・扱っている仕事のことば<span class="req">必須</span><small>件名にこの言葉がある公告を拾います。読点（、）区切り</small></label>
+<input type="text" name="keywords" placeholder="例：清掃、ビルメンテナンス、除草、植栽">
+<label class="f">除外したい言葉<small>任意。件名にあると外します</small></label><input type="text" name="exclude" placeholder="例：工事、売払、賃貸借">
+<label class="f">全省庁統一資格（国の入札参加資格）の等級</label>
+<select name="zen_grade"><option value="">持っていない・わからない</option><option>A</option><option>B</option><option>C</option><option>D</option></select>
+<div class="chips" style="margin-top:6px"><label><input type="checkbox" name="zen_kinds" value="物品の製造">物品の製造</label><label><input type="checkbox" name="zen_kinds" value="物品の販売">物品の販売</label><label><input type="checkbox" name="zen_kinds" value="役務の提供等">役務の提供等</label><label><input type="checkbox" name="zen_kinds" value="物品の買受け">物品の買受け</label></div>
+<details><summary>判定を正確にするための追加情報（任意・おすすめ）</summary>
+<label class="f">地元の自治体の入札参加資格<small>登録している県・市町村</small></label><textarea name="local_lists" placeholder="例：岐阜県（建設工事以外）、岐阜市"></textarea>
+<label class="f">建設業許可の業種<small>ない場合は空欄</small></label><input type="text" name="kensetsu" placeholder="例：建築工事業、とび・土工工事業">
+<label class="f">社員が持っている資格・登録</label><textarea name="licenses" placeholder="例：ビルクリーニング技能士、建築物環境衛生管理技術者"></textarea>
+<label class="f">官公庁・民間での主な実績</label><textarea name="track" placeholder="例：市役所庁舎の日常清掃（年間契約）、病院の定期清掃"></textarea>
+<label class="f">その他（できないこと、苦手な案件など）</label><textarea name="notes" placeholder="例：警備業の認定はない、夜間作業は不可"></textarea>
+</details>
+<label style="display:flex;gap:8px;margin-top:16px;font-size:14px"><input type="checkbox" id="agree"><span><a href="../privacy/" target="_blank">個人情報の取り扱い</a>に同意し、判定が参考情報であることを理解しました</span></label>
+<button type="submit" id="btn">14日間 無料で試す</button>
+<div class="msg" id="msg"></div>
+</form>
+<div id="thanks" class="done" hidden><b>お申し込みを受け付けました。</b><br>内容を確認のうえ、1〜2営業日以内に最初のメール（登録内容の確認）をお送りします。届かない場合は迷惑メールフォルダもご確認ください。</div>
+
+<h2>よくある質問</h2>
+<div class="box" style="font-size:14px">
+<b>お試しの後、自動で課金されますか？</b><br>されません。お支払い情報はお聞きしていません。14日たつと配信は自動で止まります。<br><br>
+<b>どこの公告を見ていますか？</b><br>中小企業庁「官公需情報ポータルサイト」に集まる、国・都道府県・市区町村などの入札公告です。<br><br>
+<b>判定はどのくらい正確ですか？</b><br>試験では、AIが根拠として引用した文が原文とすべて一致しました。ただし公告の本文に参加資格が書かれていない（仕様書だけ等）場合は「要原文確認」としてお知らせします。
+</div>
+<footer>入札公告AIチェック（sirabe.jp）／ データ出典：中小企業庁「<a href="https://www.kkj.go.jp/s/" rel="nofollow">官公需情報ポータルサイト</a>」の検索APIを利用して作成 ／ <a href="../privacy/">個人情報の取り扱い</a></footer>
+</main>
+<script>
+// ===== 設定：Google フォームの送信先（設定手順書を参照）。空のままだと「準備中」と表示して送信しない =====
+const FORM_ACTION = "https://docs.google.com/forms/d/e/1FAIpQLSd53DqzSOOeqYpiviVAK1R-cVTpEa7rla7tExV5W2RXMsh9MQ/formResponse";          // 例 "https://docs.google.com/forms/d/e/XXXXXXXX/formResponse"
+const ENTRY = {company: "entry.118894667", email: "entry.1190372855", payload: "entry.1751674751"};  // 例 {company:"entry.111", email:"entry.222", payload:"entry.333"}
+// =====
+const PREFS=["北海道","青森県","岩手県","宮城県","秋田県","山形県","福島県","茨城県","栃木県","群馬県","埼玉県","千葉県","東京都","神奈川県","新潟県","富山県","石川県","福井県","山梨県","長野県","岐阜県","静岡県","愛知県","三重県","滋賀県","京都府","大阪府","兵庫県","奈良県","和歌山県","鳥取県","島根県","岡山県","広島県","山口県","徳島県","香川県","愛媛県","高知県","福岡県","佐賀県","長崎県","熊本県","大分県","宮崎県","鹿児島県","沖縄県"];
+const $=s=>document.querySelector(s), f=$("#f"), msg=$("#msg");
+$("#base").innerHTML='<option value="">選んでください</option>'+PREFS.map(p=>`<option>${p}</option>`).join("");
+$("#prefs").innerHTML=PREFS.map(p=>`<label><input type="checkbox" name="prefs" value="${p}">${p.replace(/[都府県]$/,"")}</label>`).join("");
+$("#prefs").addEventListener("change",e=>{const on=[...f.querySelectorAll('[name=prefs]:checked')];if(on.length>3){e.target.checked=false;msg.textContent="都道府県は3つまで選べます";msg.className="msg err"}});
+$("#base").addEventListener("change",e=>{const c=f.querySelector(`[name=prefs][value="${e.target.value}"]`);if(c&&!f.querySelectorAll('[name=prefs]:checked').length)c.checked=true});
+const ready=FORM_ACTION&&ENTRY.company&&ENTRY.email&&ENTRY.payload;
+if(!ready){$("#notready").hidden=false;$("#btn").disabled=true}
+f.addEventListener("submit",async e=>{
+  e.preventDefault();msg.className="msg err";
+  const fd=new FormData(f), all=k=>fd.getAll(k), v=k=>(fd.get(k)||"").trim();
+  const d={v:1,company:v("company"),contact:v("contact"),email:v("email"),base_pref:v("base_pref"),prefs:all("prefs"),categories:all("categories"),
+    keywords:v("keywords"),exclude:v("exclude"),zen_grade:v("zen_grade"),zen_kinds:all("zen_kinds"),local_lists:v("local_lists"),
+    kensetsu:v("kensetsu"),licenses:v("licenses"),track:v("track"),notes:v("notes")};
+  if(!d.company)return msg.textContent="会社名を入力してください";
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email))return msg.textContent="メールアドレスを確かめてください";
+  if(!d.base_pref)return msg.textContent="本社の都道府県を選んでください";
+  if(!d.prefs.length)return msg.textContent="見たい都道府県を1つ以上選んでください";
+  if(!d.keywords)return msg.textContent="業種・仕事のことばを入力してください";
+  if(!$("#agree").checked)return msg.textContent="個人情報の取り扱いへの同意にチェックしてください";
+  if(!ready)return;
+  const body=new URLSearchParams();body.append(ENTRY.company,d.company);body.append(ENTRY.email,d.email);body.append(ENTRY.payload,JSON.stringify(d));
+  $("#btn").disabled=true;msg.className="msg";msg.textContent="送信中…";
+  try{await fetch(FORM_ACTION,{method:"POST",mode:"no-cors",body});f.hidden=true;$("#thanks").hidden=false;scrollTo(0,$("#thanks").offsetTop-20)}
+  catch(err){$("#btn").disabled=false;msg.className="msg err";msg.textContent="送信できませんでした。時間をおいてもう一度お試しください。"}
+});
+</script>
+</body></html>
