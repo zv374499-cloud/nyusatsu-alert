@@ -22,11 +22,13 @@ select,input[type=text]{font:inherit;padding:6px 8px;border:1px solid var(--ln);
 .cta{background:var(--card);border:1px solid var(--ac);border-radius:10px;padding:14px;margin:18px 0;font-size:14px}.cta b{color:var(--ac)}.cta a{color:var(--ac)}
 .prefs{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin:10px 0 18px}.prefs a{display:flex;justify-content:space-between;gap:4px;padding:6px 9px;border:1px solid var(--ln);border-radius:8px;background:var(--card);color:var(--tx);text-decoration:none;font-size:14px}.prefs a:hover{border-color:var(--ac)}.prefs small{color:var(--tx2)}
 .hero{display:block;text-decoration:none;color:#fff;background:linear-gradient(135deg,#1f6fd1,#0e9f86);border-radius:14px;padding:18px 18px 16px;margin:14px 0 20px;box-shadow:0 4px 14px rgba(0,0,0,.15)}.hero .tag{display:inline-block;font-size:12px;font-weight:700;background:#fff;color:#1f6fd1;border-radius:99px;padding:2px 10px}.hero strong{display:block;font-size:20px;line-height:1.45;margin:10px 0 6px}.hero .hs{display:block;font-size:14px;opacity:.92}.hero .btn{display:block;text-align:center;margin-top:14px;background:#ffd84d;color:#1f1f1f;font-weight:800;font-size:17px;border-radius:10px;padding:12px}.hero:hover .btn{background:#ffe680}
+.sample{display:block;margin:-8px 0 20px;padding:10px 14px;border:1px dashed var(--ac);border-radius:10px;color:var(--ac);text-decoration:none;font-size:14px;font-weight:600}.sample:hover{background:var(--card)}
 footer{font-size:12px;color:var(--tx2);margin-top:30px}footer a{color:var(--tx2)}
 </style></head><body><main>
 <h1>入札情報 新着アラート</h1>
 <p class="sub">全国の官公庁・自治体の入札公告 {{TOTAL}}件（本日の新着 {{NNEW}}件）を、毎朝自動で集めています。最終更新：{{UPDATED}}</p>
 <a class="hero" href="trial/"><span class="tag">新・AI版　14日間無料</span><strong>あなたの会社が「参加できるか」まで、AIが公告を読んで毎朝メールでお知らせ</strong><span class="hs">◎△×の判定・必要な資格・締切・注意点を、原文の引用つきで1通にまとめてお届けします。</span><span class="btn">無料で試してみる →</span></a>
+<a class="sample" href="ai/">どんな風に届くの？ → AIが実際に公告を読んだ「今日の見本」を見る</a>
 <h2 style="font-size:15px;margin:0">都道府県別のページ</h2>
 <nav class="prefs"><!--PREFLINKS--></nav>
 <div class="filters">

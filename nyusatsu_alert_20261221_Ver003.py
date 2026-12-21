@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""入札情報 新着アラート Ver002（Ver002: 実データ対応。区分を件名から・締切を公告本文から推定、件名のファイル名表記を整形、県ごと1回取得し1000件超なら区分で分割）
+"""入札情報 新着アラート Ver003（Ver003: AI見本用に公告本文を data/cand_full.json へ書き出し、テンプレVer004。Ver002: 実データ対応。区分を件名から・締切を公告本文から推定、件名のファイル名表記を整形、県ごと1回取得し1000件超なら区分で分割）
 中小企業庁「官公需情報ポータルサイト」検索API（キー不要・XML）から、国・自治体の入札公告を毎日取得し、
  - data/notices.json        … 直近の案件（前回との差分で「新着」判定）
  - site/index.html          … 都道府県・区分（物品/工事/役務）・キーワードで絞れる一覧
@@ -62,7 +62,7 @@ def parse(root):
                     "city": g("CityName"), "o": g("OrganizationName"), "d": (g("CftIssueDate") or g("Date"))[:10],
                     "e": g("TenderSubmissionDeadline")[:10] or deadline(desc), "op": g("OpeningTendersEvent")[:10], "pe": g("PeriodEndTime")[:10],
                     "c": c, "pt": g("ProcedureType"), "cert": g("Certification"), "loc": g("Location"),
-                    "s": desc[:120], "ft": g("FileType")})
+                    "s": desc[:120], "ft": g("FileType"), "_full": desc})
     return hits, out
 
 DATE = r"((?:令和|R)\s*(?:\d+|元)\s*年|20\d\d\s*年)\s*(\d+)\s*月\s*(\d+)\s*日"
@@ -144,6 +144,10 @@ def main():
     since = (datetime.date.fromisoformat(today) - datetime.timedelta(days=int(os.environ.get("NYU_DAYS", "3")))).isoformat()
     cur = mock(today) if use_mock else fetch(since)
     first = not db
+    # AI見本（ai_sample_*.py）用に、今回取得した公告の本文を書き出す（公開もコミットもしない。本文はサイズが大きいので notices.json には入れない）
+    full = [{**{k: v for k, v in x.items() if k != "_full"}, "text": x.get("_full", "")} for x in cur.values()]
+    (DATA / "cand_full.json").write_text(json.dumps(full, ensure_ascii=False), "utf-8")
+    for x in cur.values(): x.pop("_full", None)
     for k, x in cur.items():
         x["f"] = db.get(k, {}).get("f") or (x["d"] if first else today)  # 初回は公告日を掲載日にする（全部が「新着」にならないように）
         db[k] = x
@@ -167,7 +171,7 @@ def main():
 def row_json(x): return {k: x[k] for k in ("t", "u", "p", "o", "d", "e", "c", "pt", "cert", "n", "s")}
 
 def build_index(rows, today):
-    tpl = (BASE / "template_20261221_Ver003.html").read_text("utf-8")
+    tpl = (BASE / "template_20261221_Ver004.html").read_text("utf-8")
     links = "".join(f'<a href="{g}/">{stem(q)}<small>{sum(1 for x in rows if x["p"] == q)}</small></a>' for q, g in zip(PREFS, SLUG))
     out = (tpl.replace("/*DATA*/[]", json.dumps([row_json(x) for x in rows[:INDEX_MAX]], ensure_ascii=False, separators=(",", ":")))
            .replace("{{UPDATED}}", today).replace("{{SITE}}", SITE_URL).replace("{{TOTAL}}", f"{len(rows):,}")
@@ -186,7 +190,7 @@ def item_html(x, today):
             f'<div class="meta">{"".join(f"<span>{m}</span>" for m in meta)}</div></li>')
 
 def build_pref_pages(rows, today):
-    tpl = (BASE / "template_pref_20261221_Ver003.html").read_text("utf-8")
+    tpl = (BASE / "template_pref_20261221_Ver004.html").read_text("utf-8")
     ym = f"{today[:4]}年{int(today[5:7])}月"
     nav = "".join(f'<a href="../{g}/">{stem(q)}</a>' for q, g in zip(PREFS, SLUG))
     urls = [f"{SITE_URL}/"]

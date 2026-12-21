@@ -1,21 +1,24 @@
 #!/usr/bin/env python3
-"""入札情報アラート X（旧Twitter）自動投稿 Ver001（補助金アラートの post_x_20261220_Ver001.py を流用）
-毎朝のサイト更新後に site/status.json を読み、「今日の新着入札○件（物品・工事・役務の内訳、多い地域）」を1件だけ投稿する。標準ライブラリのみ。
+"""入札情報アラート X（旧Twitter）自動投稿 Ver002（Ver002: 「AIが読んだ今日の入札公告」の見本を2件目として投稿し、無料お試しへ案内）
+毎朝のサイト更新後に site/status.json を読み、「今日の新着入札○件（物品・工事・役務の内訳、多い地域）」を投稿する。
+site/ai_today.json（ai_sample_*.py が作る）があれば、AIの見本の要点も1件投稿する。標準ライブラリのみ。
  - 認証は OAuth 2.0。Secrets の X_CLIENT_ID / X_CLIENT_SECRET / X_REFRESH_TOKEN が無ければ何もしない（＝設定するまでは無効）。
    Client ID/Secret は補助金と同じXアプリのものでよい。X_REFRESH_TOKEN は投稿するアカウントでログインした状態で
    補助金リポジトリの x_auth_20261220_Ver001.py を実行して取得する。
  - リフレッシュトークンは使うたびに新しくなるので、最新のものを data/x_token.enc に暗号化して保存（鍵＝X_CLIENT_SECRET）。
  - 新着0件の日、取得に異常（warnings）がある日は投稿しない
  - 本文にURLを入れると1投稿 $0.20、入れなければ $0.015（2026年の従量課金）。既定はURLなし。変数 X_WITH_URL=1 でURL入り。
- - 案件名は載せない（官公需ポータルの利用規約を確認するまでは、件数の集計だけを流す）
-使い方:  python3 post_x_20261220_Ver001.py            # 投稿
-        python3 post_x_20261220_Ver001.py --dry-run  # 本文を表示するだけ
+ - 案件名は見本の1件だけ載せる（官公需ポータルの利用規約は確認済み：APIを使っている旨の明記と https://www.kkj.go.jp/s/ へのリンクが条件。
+   見本のページに出典とリンクを載せている）
+使い方:  python3 post_x_20261221_Ver002.py            # 投稿
+        python3 post_x_20261221_Ver002.py --dry-run  # 本文を表示するだけ
 """
 
 import base64, hashlib, json, os, re, subprocess, sys, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
 
 STATUS = Path(__file__).resolve().parent / "site" / "status.json"
+AI_TODAY = Path(__file__).resolve().parent / "site" / "ai_today.json"
 ENDPOINT = "https://api.x.com/2/tweets"
 KEYS = ("X_CLIENT_ID", "X_CLIENT_SECRET", "X_REFRESH_TOKEN")
 
@@ -37,6 +40,22 @@ def compose(st, with_url, site_url):
         text = "\n".join(lines)
         if weight(text) <= 280: return text
     return text
+
+def compose_ai(a, with_url):
+    """AIの見本の要点。県・件名・出られる会社・入札の締切だけを載せ、続きはサイトへ。長いときは「出られる会社」を縮める。"""
+    ds = a.get("dates") or []
+    dl = next((d for k in ("入札", "開札", "参加", "申請") for d in ds if k in d["label"]), ds[0] if ds else None)
+    title = re.sub(r"^第?[\d\-−ー]+号?\s*", "", a["title"]).strip() or a["title"]
+    if len(title) > 32: title = title[:31] + "…"
+    head = [f"【AIが読んだ今日の入札公告】", f"{a['pref']}「{title}」"]
+    tail = ([f"締切：{dl['label']} {dl['when']}"] if dl else []) + \
+           [f"資格・書類・注意点の全文 {a['url']}" if with_url else "資格・書類・注意点の全文はプロフィールのリンク「AIの見本」",
+            "御社が出られるかまでAIが判定して毎朝届く版は14日間無料 #入札"]
+    who = a["who"]
+    while True:
+        text = "\n".join(head + [f"出られる会社：{who}"] + tail)
+        if weight(text) <= 280 or len(who) <= 12: return text
+        who = who[:-2].rstrip("、。・") + "…" if not who.endswith("…") else who[:-3].rstrip("、。・") + "…"
 
 TOKEN_FILE = Path(__file__).resolve().parent / "data" / "x_token.enc"
 TOKEN_URL = "https://api.x.com/2/oauth2/token"
@@ -83,19 +102,24 @@ def post(text, token):
 
 def main():
     dry = "--dry-run" in sys.argv
+    with_url = os.environ.get("X_WITH_URL") == "1"
     st = json.loads(STATUS.read_text("utf-8"))
-    if st.get("warnings"):
-        print("取得に異常があるため投稿しません:", st["warnings"]); return
-    if not st.get("new"):
-        print("新着0件のため投稿しません"); return
-    text = compose(st, os.environ.get("X_WITH_URL") == "1", os.environ.get("SITE_URL", "https://nyusatsu.sirabe.jp"))
-    print(text, f"\n（{weight(text)}/280）")
+    texts = []
+    if st.get("warnings"): print("取得に異常があるため件数は投稿しません:", st["warnings"])
+    elif not st.get("new"): print("新着0件のため件数は投稿しません")
+    else: texts.append(compose(st, with_url, os.environ.get("SITE_URL", "https://nyusatsu.sirabe.jp")))
+    if AI_TODAY.exists():
+        a = json.loads(AI_TODAY.read_text("utf-8"))
+        if a.get("day") == st.get("date"): texts.append(compose_ai(a, with_url))
+    for t in texts: print(t, f"\n（{weight(t)}/280）\n")
     keys = [os.environ.get(k, "").strip() for k in KEYS]  # 貼り付け時の前後の空白・改行を除く
-    if dry: return
+    if dry or not texts: return
     if not all(keys):
         print("Xのキーが未設定のため投稿しません（GitHubのSecretsに", ", ".join(KEYS), "を登録すると有効になります）"); return
-    res = post(text, access_token(*keys))
-    print("投稿しました:", f"https://x.com/i/web/status/{res.get('data', {}).get('id', '')}")
+    token = access_token(*keys)
+    for t in texts:
+        res = post(t, token)
+        print("投稿しました:", f"https://x.com/i/web/status/{res.get('data', {}).get('id', '')}")
 
 if __name__ == "__main__":
     main()
