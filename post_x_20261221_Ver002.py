@@ -42,20 +42,23 @@ def compose(st, with_url, site_url):
     return text
 
 def compose_ai(a, with_url):
-    """AIの見本の要点。県・件名・出られる会社・入札の締切だけを載せ、続きはサイトへ。長いときは「出られる会社」を縮める。"""
+    """AIの見本の要点。県・件名・出られる会社・入札の締切だけを載せ、続きはサイトへ。
+    280を超えるときは「出られる会社」→件名→締切の順に縮め、それでも超えれば締切・案内文を外す（必ず280以内にする）。"""
     ds = a.get("dates") or []
-    dl = next((d for k in ("入札", "開札", "参加", "申請") for d in ds if k in d["label"]), ds[0] if ds else None)
+    dl = next((d for k in ("入札書", "開札", "参加申請", "資格確認", "申請", "入札") for d in ds if k in d["label"]), ds[0] if ds else None)
+    dl = f"締切：{dl['label']} {dl['when']}" if dl else ""
     title = re.sub(r"^第?[\d\-−ー]+号?\s*", "", a["title"]).strip() or a["title"]
-    if len(title) > 32: title = title[:31] + "…"
-    head = [f"【AIが読んだ今日の入札公告】", f"{a['pref']}「{title}」"]
-    tail = ([f"締切：{dl['label']} {dl['when']}"] if dl else []) + \
-           [f"資格・書類・注意点の全文 {a['url']}" if with_url else "資格・書類・注意点の全文はプロフィールのリンク「AIの見本」",
-            "御社が出られるかまでAIが判定して毎朝届く版は14日間無料 #入札"]
     who = a["who"]
-    while True:
-        text = "\n".join(head + [f"出られる会社：{who}"] + tail)
-        if weight(text) <= 280 or len(who) <= 12: return text
-        who = who[:-2].rstrip("、。・") + "…" if not who.endswith("…") else who[:-3].rstrip("、。・") + "…"
+    link = f"資格・書類・注意点の全文 {a['url']}" if with_url else "資格・書類・注意点の全文はプロフィールのリンク「AIの見本」"
+    cta = "御社が出られるかまでAIが判定して毎朝届く版は14日間無料 #入札"
+    cut = lambda t, n: t if len(t) <= n else t[:n - 1].rstrip("、。・(（") + "…"
+    def build(w, t, d, c):
+        return "\n".join(["【AIが読んだ今日の入札公告】", f"{a['pref']}「{t}」", f"出られる会社：{w}"] + ([d] if d else []) + [link] + ([c] if c else []))
+    for wn, tn, dn, c in [(999, 32, 40, cta), (60, 32, 40, cta), (40, 26, 30, cta), (30, 22, 26, cta), (22, 18, 24, cta),
+                          (30, 22, 0, cta), (20, 18, 0, cta), (40, 26, 30, ""), (20, 18, 0, "")]:
+        text = build(cut(who, wn), cut(title, tn), cut(dl, dn) if dn else "", c)
+        if weight(text) <= 280: return text
+    return text
 
 TOKEN_FILE = Path(__file__).resolve().parent / "data" / "x_token.enc"
 TOKEN_URL = "https://api.x.com/2/oauth2/token"
