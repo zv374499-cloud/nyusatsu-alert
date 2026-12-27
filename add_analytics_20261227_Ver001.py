@@ -7,7 +7,7 @@
 """
 import json, pathlib, re, sys
 
-TOKEN = ""  # Cloudflare Web Analytics のサイトトークン（英数字32桁）
+TOKEN = "bac00e6d760e4c9d9be937e026debfc8"  # Cloudflare Web Analytics のサイトトークン（英数字32桁）
 SITE = pathlib.Path(__file__).resolve().parent / "site"
 PRIVACY_URL = "https://nyusatsu.sirabe.jp/privacy/#analytics"
 
@@ -18,7 +18,7 @@ NOTE = ('<br>アクセス数の把握に Cloudflare Web Analytics を使って�
 def beacon(token):
     # spa=false: 絞り込み操作でURLが書き換わっても、1回の訪問を何度も数えないようにする
     conf = json.dumps({"token": token, "spa": False})
-    return f"<script defer src=\"https://static.cloudflareinsights.com/beacon.min.js\" data-cf-beacon='{conf}'></script>"
+    return f"<script type=\"module\" src=\"https://static.cloudflareinsights.com/beacon.min.js\" data-cf-beacon='{conf}'></script>"
 
 
 def insert_before_last(html, tag, text):
