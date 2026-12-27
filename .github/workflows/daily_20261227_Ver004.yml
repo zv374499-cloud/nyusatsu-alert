@@ -49,6 +49,8 @@ jobs:
           git add data/notices.json data/ai_samples.json 2>/dev/null || git add data/notices.json
           git diff --cached --quiet || git commit -m "data: $(date -u +%F) 更新"
           git push
+      - name: アクセス計測のタグを入れる（トークン未設定なら何もしない）
+        run: python3 add_analytics_20261227_Ver001.py
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
